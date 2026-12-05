@@ -1,43 +1,50 @@
 # GameGrab
 
-Extract a selected webpage element into an HTML file from the command line.
+Extract browser games into HTML files. Optional offline capture saves resources loaded during extraction beside the HTML file.
 
-GameGrab uses headless Chromium to load a page, waits briefly for JavaScript to run, then saves the selected element with the page's stylesheet references and original site URL as its resource base.
+## Install / update
 
-## Install
-
-On Arch Linux / UserLAnd, install Python and the Chromium runtime libraries:
+On Arch or UserLAnd, install Python, pip, curl, and Chromium's runtime libraries:
 
 ```sh
-sudo pacman -S --needed python python-pip nspr nss atk libxkbcommon alsa-lib at-spi2-core
+sudo pacman -S --needed python python-pip curl nspr nss atk libxkbcommon alsa-lib at-spi2-core
 ```
 
-Then run:
+Download and run the installer:
 
 ```sh
+curl -fsSL https://raw.githubusercontent.com/mc20000-01/gamegrab/main/install-gamegrab.sh -o install-gamegrab.sh
 bash install-gamegrab.sh
 source ~/.bashrc
 ```
 
-The installer creates an isolated Python environment, installs Playwright and Chromium, and adds `gamegrab` to `~/.local/bin`.
+Update an existing installation with `gamegrab update`. Updating requires internet access.
 
-## Use
+## Normal mode
 
 ```sh
 gamegrab 'https://example.com/game' '#game-container' -o game.html
 ```
 
-The selector is any CSS selector. The output is a regular HTML file that can be opened in a browser.
+## Offline capture
 
-## Mobile element picker
+Offline capture is **off by default**. Enable it for one download with:
 
-The `bookmarks/` directory contains two Chrome Android bookmarklets:
+```sh
+gamegrab 'https://example.com/game' '#game-container' --offline -o game.html
+```
 
-- **Pick Element** — tap an element to display its CSS selector.
-- **Pick Element + Copy Command** — tap an element, enter an output filename, and copy the complete GameGrab command.
+Or enable it by default with `gamegrab --set-offline on`. Turn it back off with `gamegrab --set-offline off`. Use `--no-offline` to override an enabled config for one run. View settings with `gamegrab --config`.
 
-Create a bookmark in Chrome, edit its URL to the contents of the chosen `.js` file, then run it from the bookmarks menu while viewing the target page.
+Offline mode saves the full page (not only the selected element, because game startup scripts are often elsewhere) and stores successful network responses observed during loading in a sibling directory named `game_assets/`. Copy **both** the HTML file and its matching assets directory to the USB stick.
 
-## Limitations
+## Mobile picker
 
-This is an element extractor, not a full offline-site copier. External scripts, images, audio, iframe content, dynamically-created state, and other assets are not bundled. Some games will therefore require an internet connection or additional extraction work. Only download content you have permission to use.
+The `bookmarks/` directory contains Chrome Android bookmarklets:
+
+- `pick-element.js` — displays the selected CSS selector.
+- `pick-element-copy-command.js` — copies the GameGrab command.
+
+## Offline limitations
+
+This is best-effort capture, not a guarantee that every game will work without internet. Games may depend on later API calls, WebSockets, login/session state, DRM, server-side logic, dynamic URLs, or browser security restrictions. Some games may not run directly from `file://`; a local HTTP server may be required. Always test with Wi-Fi and mobile data disabled before an outage. Only download content you have permission to copy.
